@@ -1,0 +1,86 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Категории</h2>
+
+<!-- Форма добавления новой категории -->
+<form method="post" action="/categories/add">
+    <input type="text" name="name" placeholder="Название категории" required>
+    <label>
+        <input type="checkbox" name="skip_training"> Не обучать
+    </label>
+    <button type="submit">Добавить</button>
+</form>
+
+<table>
+    <tr>
+        <th>ID</th>
+        <th>Название</th>
+        <th>Не обучать</th>
+        <th>Действия</th>
+    </tr>
+    {% for cat in categories %}
+    <tr>
+        <td>{{ cat.id }}</td>
+        <td>
+            <input type="text" value="{{ cat.name }}" class="cat-name" data-cat-id="{{ cat.id }}">
+        </td>
+        <td>
+            <input type="checkbox" class="cat-skip" data-cat-id="{{ cat.id }}" {% if cat.skip_training %}checked{% endif %}>
+        </td>
+        <td>
+            <button class="delete-cat" data-cat-id="{{ cat.id }}">Удалить</button>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<script>
+// Изменение названия категории
+document.querySelectorAll('.cat-name').forEach(input => {
+    input.addEventListener('change', async function() {
+        const catId = this.dataset.catId;
+        const name = this.value;
+        try {
+            const response = await fetch('/categories/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${catId}&name=${encodeURIComponent(name)}`
+            });
+            if (!response.ok) alert('Ошибка при обновлении названия');
+        } catch (err) { console.error(err); }
+    });
+});
+
+// Изменение флажка skip_training
+document.querySelectorAll('.cat-skip').forEach(input => {
+    input.addEventListener('change', async function() {
+        const catId = this.dataset.catId;
+        const skip = this.checked ? 1 : 0;
+        try {
+            const response = await fetch('/categories/update', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${catId}&skip_training=${skip}`
+            });
+            if (!response.ok) alert('Ошибка при обновлении флага');
+        } catch (err) { console.error(err); }
+    });
+});
+
+// Удаление категории
+document.querySelectorAll('.delete-cat').forEach(btn => {
+    btn.addEventListener('click', async function() {
+        const catId = this.dataset.catId;
+        if (!confirm('Удалить категорию?')) return;
+        try {
+            const response = await fetch('/categories/delete', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `id=${catId}`
+            });
+            if (response.ok) location.reload();
+        } catch (err) { console.error(err); }
+    });
+});
+</script>
+{% endblock %}

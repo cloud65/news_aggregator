@@ -1,0 +1,53 @@
+# Python
+__pycache__/
+*.py[cod]
+*$py.class
+*.pyo
+*.pyd
+*.pyc
+
+# Virtual Environment
+.venv/
+venv/
+env/
+ENV/
+env.bak/
+venv.bak/
+
+# Byte-compiled / optimized / DLL files
+*.so
+*.dylib
+
+# Logs
+*.log
+*.out
+
+# Database files
+*.db
+*.sqlite3
+
+# ML model files
+*.pkl
+*.joblib
+
+# VSCode
+.vscode/
+
+# PyCharm
+.idea/
+
+# OS files
+.DS_Store
+Thumbs.db
+
+# Static files build
+/static/__pycache__/
+*.cache
+*.tmp
+
+# Coverage reports
+htmlcov/
+.coverage
+
+# Jupyter Notebooks checkpoints
+.ipynb_checkpoints/

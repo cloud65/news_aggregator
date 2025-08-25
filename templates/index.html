@@ -1,0 +1,102 @@
+{% extends "base.html" %}
+
+{% block content %}
+<h2>Посты</h2>
+
+<!-- Фильтры -->
+<form method="get">
+    <label>Категория:
+        <select name="category">
+            <option value="">Все</option>
+            {% for cat in categories %}
+                <option value="{{ cat.name }}" {% if request.query.get('category') == cat.name %}selected{% endif %}>{{ cat.name }}</option>
+            {% endfor %}
+        </select>
+    </label>
+
+    <label>От:
+        <input type="date" name="date_from" value="{{ request.query.get('date_from', '') }}">
+    </label>
+    <label>До:
+        <input type="date" name="date_to" value="{{ request.query.get('date_to', '') }}">
+    </label>
+
+    <label>Поиск:
+        <input type="text" name="search" placeholder="По тексту..." value="{{ request.query.get('search', '') }}">
+    </label>
+
+    <button type="submit">Фильтровать</button>
+</form>
+
+<!-- Кнопка переобучения ML -->
+<form method="post" action="/ml/retrain">
+    <button type="submit">Переобучить ML модель</button>
+</form>
+
+<!-- Таблица постов -->
+<table>
+    <tr>
+        <th>Дата</th>
+        <th>Канал</th>
+        <th>Текст</th>
+        <th>Просмотры</th>
+        <th>Категория</th>
+    </tr>
+    {% for post in posts %}
+    <tr>
+        <td>{{ post.date.strftime("%d.%m.%Y, %H:%M") }}</td>
+        <td><a href="{{ post.channel.url }}" target="_blank">{{ post.channel.name }}</a></td>
+        <td>
+            <a href="{{ post.url }}" target="_blank" class="tooltip">{{ post.text|truncate(50) }}
+                <span class="tooltiptext">{{ post.text }}</span>
+            </a>
+        </td>
+        <td>{{ post.views }}</td>
+        <td>
+            <select class="category-select" data-post-id="{{ post.id }}">
+                {% for cat in categories %}
+                    <option value="{{ cat.id }}" {% if post.category and post.category.id == cat.id %}selected{% endif %}>{{ cat.name }}</option>
+                {% endfor %}
+            </select>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+
+<!-- Пагинация -->
+{% set page = page | default(1) %}
+{% set total_pages = total_pages | default(1) %}
+<div class="pagination">
+    {% if page > 1 %}
+        <a href="?{% for k,v in request.query.items() %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page -1 }}">Назад</a>
+    {% endif %}
+    <span>Страница {{ page }} из {{ total_pages }}</span>
+    {% if page < total_pages %}
+        <a href="?{% for k,v in request.query.items() %}{% if k != 'page' %}{{ k }}={{ v }}&{% endif %}{% endfor %}page={{ page +1 }}">Вперед</a>
+    {% endif %}
+</div>
+
+<!-- JS для AJAX смены категории -->
+<script>
+document.querySelectorAll('.category-select').forEach(select => {
+    select.addEventListener('change', async function() {
+        const postId = this.dataset.postId;
+        const categoryId = this.value;
+        try {
+            const response = await fetch('/posts/change_category', {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/x-www-form-urlencoded' },
+                body: `post_id=${postId}&category_id=${categoryId}`
+            });
+            if (!response.ok) {
+                alert('Ошибка при изменении категории');
+            }
+        } catch (err) {
+            console.error(err);
+            alert('Ошибка сети');
+        }
+    });
+});
+</script>
+
+{% endblock %}

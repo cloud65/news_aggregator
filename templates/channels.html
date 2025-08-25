@@ -1,0 +1,32 @@
+{% extends "base.html" %}
+{% block content %}
+<h2>Каналы</h2>
+
+<form method="post" action="/channels/add">
+    <input type="text" name="name" placeholder="Имя канала" required>
+    <input type="text" name="url" placeholder="URL канала" required>
+    <button type="submit">Добавить</button>
+</form>
+
+<table>
+    <tr>
+        <th>Имя</th>
+        <th>URL</th>
+        <th>Последняя проверка</th>
+        <th>Действия</th>
+    </tr>
+    {% for ch in channels %}
+    <tr>
+        <td>{{ ch.name }}</td>
+        <td>{{ ch.url }}</td>
+        <td>{{ ch.last_checked.strftime("%d.%m.%Y, %H:%M") }}</td>
+        <td>
+            <form method="post" action="/channels/delete" style="display:inline">
+                <input type="hidden" name="id" value="{{ ch.id }}">
+                <button type="submit">Удалить</button>
+            </form>
+        </td>
+    </tr>
+    {% endfor %}
+</table>
+{% endblock %}
